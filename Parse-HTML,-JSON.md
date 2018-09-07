@@ -10,3 +10,4 @@ Get VSCode latest release's download count via Github API. Use `Github API retur
 ```ini
 [GithubAPI]
 Measure = Plugin
+Plugin = PowershellRM
