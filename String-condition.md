@@ -12,11 +12,11 @@ Plugin = PowershellRM
 Line  = $var = $RmAPI.ReplaceVariables("[WeatherMeasure]")
 ; Returns a phrase based on state:
 ;   Literal comparison
-Line2 = if ($var -eq "thunderstorm") return "Stay at home and chill."
+Line2 = if ($var -eq "thunderstorm") {"Stay at home and chill."}
 ;   Multiple literal comparisons
-Line3 = else if ($var -eq "clear" -or $var -eq "sunny") return "Today is $var. Take a walk."
+Line3 = elseif ($var -eq "clear" -or $var -eq "sunny") {"Today is $var. Take a walk."}
 ;   Using regexp for advanced matching
-Line4 = else if ($var -match "*rain*") return "Bring umbrella. It's $var.".
+Line4 = elseif ($var -match "*rain*") {"Bring umbrella. It's $var."}
 
 [TextMeter]
 Meter = String
