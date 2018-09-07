@@ -27,18 +27,55 @@ Line4 = $latest.assets[0].download_count
 Voila, your measure value should be download count number, you can use it any kind of meter you want.  
 
 Since I want to show you how to use it step by step so I separate them into lines, but you can simplify the code like this:
+
 ```ini
 [GithubAPI]
 Measure = Plugin
 Plugin = PowershellRM
-Line  = $result = (Invoke-WebRequest "https://api.github.com/repos/khanhas/spicetify/releases").Content | ConverFrom-Json 
+Line  = $result = (Invoke-WebRequest "https://api.github.com/repos/khanhas/spicetify/releases").Content | ConvertFrom-Json 
 Line2 = $result[0].assets[0].download_count
 ```
+
 Simple, minimal, easy to read, easy to write.
+
+If you want to get another release's download count, you can make an child PowershellRM with `GithubAPI` is its parent:
+
+```ini
+[Github_Child]
+Measure = Plugin
+Plugin = PowershellRM
+ParentName = GithubAPI
+Line = $result[1].assets[0].download_count
+```
+
+You can add more if you want. By using this parent/children relationship, parent share running session state with children so you access variables/functions defined in parent, in children's script.
 
 Powershell also support parsing CSV, XML on default. You can install other format parser by finding it in Powershell Gallery, downloading module or script, following instruction to import it in Powershell, then use in your skin.
 
 ### Example with HTML
+
 Get Despacito's view count from Youtube website.
-[Youtube]
+
+```ini
+[YoutubeView]
 Measure = Plugin
+Plugin = PowershellRM
+; HTML is parsed on default. You can access every html elements's classes,
+; ids, tags, attributes in AllElements property.
+Line  = $elements = (Invoke-WebRequest "https://www.youtube.com/watch?v=kJQP7kiw5Fk").AllElements
+
+; Use Inspect Element tool in any browser, you can quickly find that 
+; view count is in a element with class name "watch-view-count". 
+; Use Select-Object command to get your element with condition.
+Line2 = $view = $elements | Select-Object { $_.class -eq "watch-view-count" }
+Line3 = $view.innerText
+```
+
+```ini
+[YoutubeLike]
+Measure = Plugin
+Plugin = PowershellRM
+ParentName = YoutubeView
+Line  = $likeButtons = $elements | Where-Object {$_.class -match "like-button-renderer-like-button"}
+Line2 = $likeButtons[0].innerText
+```
