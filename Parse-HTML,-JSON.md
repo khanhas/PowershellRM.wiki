@@ -64,10 +64,10 @@ Plugin = PowershellRM
 ; ids, tags, attributes in AllElements property.
 Line  = $elements = (Invoke-WebRequest "https://www.youtube.com/watch?v=kJQP7kiw5Fk").AllElements
 
-; Use Inspect Element tool in any browser, you can quickly find that 
+; By using Inspect Element tool in any browser, you can quickly find that 
 ; view count is in a element with class name "watch-view-count". 
-; Use Select-Object command to get your element with condition.
-Line2 = $view = $elements | Select-Object { $_.class -eq "watch-view-count" }
+; Uses Where-Object command to get your element with condition.
+Line2 = $view = $elements | Where-Object { $_.class -eq "watch-view-count" }
 Line3 = $view.innerText
 ```
 
