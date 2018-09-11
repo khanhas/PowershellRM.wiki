@@ -6,14 +6,28 @@ With PowershellRM and its built-in parser, you can programmatically
 - Parse JSON and access its properties.
 
 ### Example with JSON
-Get Spicetify latest release's download count via Github API:
+Get Spicetify latest release's download count via Github API:  
+First, we use `Invoke-WebRequest` to download whatever the API returns:
+```powershell
+Invoke-WebRequest "https://api.github.com/repos/khanhas/spicetify/releases"
+```
+You can try it in powershell terminal and examine. You can see, `Invoke-WebRequest` returning an object with rich information about our request: content, status, header,... Since we're just doing an example here, we will go straight and get `content` without checking status code or any fail-safe logic.
+
+```powershell
+$request = Invoke-WebRequest "https://api.github.com/repos/khanhas/spicetify/releases"
+$request.content
+```
+What we're looking at right now is a json format object but it's just a raw string. We need to parse and convert it to an usable powershell object so we can programmatically access its properties. Luckily, Powershell has built-in JSON parser `ConvertFrom-Json`
+```powershell
+ConvertFrom-Json $request.content
+```
+
+OK! We've already had what we need, simplify commands and put it in the measure:  
 ```ini
 [GithubAPI]
 Measure = Plugin
 Plugin = PowershellRM
-; Download plain text json string from Github API and put its content in $jsonString variable
 Line  = $jsonString = (Invoke-WebRequest "https://api.github.com/repos/khanhas/spicetify/releases").Content
-; Uses ConvertFrom-Json to convert plain text to a powershell object
 Line2 = $result = ConvertFrom-Json $jsonString
 ```
 From now, you can access `$result` to get anything you want. If you inspect api result in browser or in powershell terminal, you can see $result would be an array of object, and the first one is the latest release:
@@ -26,8 +40,7 @@ Line4 = $latest.assets[0].download_count
 ```
 Voila, your measure value should be download count number, you can use it any kind of meter you want.  
 
-Since I want to show you how to use it step by step so I separate them into lines, but you can simplify the code like this:
-
+Since I want to show you how to use it step by step so I separate them into lines, but you can simplify the code more:
 ```ini
 [GithubAPI]
 Measure = Plugin
